@@ -313,6 +313,67 @@ def localise(soup, p, zh_set, js_dict):
         if re.search(r'/assets/js/(polymer|intro)-v\d+\.js', sc['src']):
             sc.insert_before(BeautifulSoup('<script>window.PL_I18N=' + json.dumps(js_dict, ensure_ascii=False) + '</script>', 'html.parser'))
             break
+    soup = brand_zh(soup)
+    return soup
+
+
+# ------------------------------------------------------------------ brand name: POLYMER -> 玻利玛 on Chinese pages (client decision 2026-11-29)
+CJK = r'[　-〿㐀-鿿＀-￯]'
+BRAND_SKIP_KEYS = {'alternateName', 'legalName'}
+
+
+def brand_text(s):
+    if 'POLYMER' not in s:
+        return s
+    s = s.replace('§POLYMER§', '\x00')
+    s = s.replace('POLYMER Powder Coatings', '玻利玛粉末涂料')
+    s = re.sub(rf'(?<={CJK}) ?POLYMER ?(?={CJK})', '玻利玛', s)
+    s = re.sub(rf'(?<={CJK}) POLYMER\b', '玻利玛', s)
+    s = re.sub(rf'\bPOLYMER (?={CJK})', '玻利玛', s)
+    s = re.sub(r'\bPOLYMER\b', '玻利玛', s)
+    return s.replace('\x00', '§POLYMER§')
+
+
+def brand_json(o, key=None):
+    if isinstance(o, dict):
+        return {k: (v if k in BRAND_SKIP_KEYS else brand_json(v, k)) for k, v in o.items()}
+    if isinstance(o, list):
+        return [brand_json(v, key) for v in o]
+    if isinstance(o, str) and key not in ('url', 'item', '@id', 'mainEntityOfPage', 'image', 'logo', 'contentUrl', 'email'):
+        return brand_text(o)
+    return o
+
+
+WA_ZH = 'text=' + 'Hello%20POLYMER%2C%20I%27m%20interested%20in%20your%20powder%20coatings.'
+
+
+def brand_zh(soup):
+    # intro wordmark: letter-by-letter spans
+    for b in soup.find_all('b'):
+        sp = b.find_all('span', recursive=False)
+        if len(sp) == 7 and ''.join(x.get_text() for x in sp) == 'POLYMER':
+            b.clear()
+            for i, ch in enumerate('玻利玛'):
+                t = soup.new_tag('span', style=f'transition-delay:{0.12 * i:.2f}s'); t.string = ch; b.append(t)
+            b['class'] = (b.get('class') or []) + ['pi-zh']
+    for node in soup.find_all(string=True):
+        if node.parent is not None and node.parent.name in ('script', 'style'):
+            continue
+        if 'POLYMER' in node:
+            txt = brand_text(str(node))
+            if txt.endswith('玻利玛 ') and node.next_sibling is not None and getattr(node.next_sibling, 'name', None):
+                txt = txt[:-1]
+            node.replace_with(txt)
+    for t in soup.find_all(True):
+        for a in ('alt', 'title', 'aria-label', 'content', 'data-lb-cap'):
+            if t.has_attr(a) and isinstance(t[a], str) and 'POLYMER' in t[a]:
+                t[a] = brand_text(t[a])
+        if t.name == 'a' and t.get('href', '').startswith('https://wa.me/') and WA_ZH in t['href']:
+            t['href'] = t['href'].replace(WA_ZH, 'text=' + '%E6%82%A8%E5%A5%BD%EF%BC%8C%E7%8E%BB%E5%88%A9%E7%8E%9B%EF%BC%8C%E6%88%91%E5%AF%B9%E8%B4%B5%E5%8F%B8%E7%9A%84%E7%B2%89%E6%9C%AB%E6%B6%82%E6%96%99%E6%84%9F%E5%85%B4%E8%B6%A3%E3%80%82')
+    for sc in soup.find_all('script', type='application/ld+json'):
+        sc.string = json.dumps(brand_json(json.loads(sc.string)), ensure_ascii=False, separators=(', ', ': '))
+    for node in soup.find_all(string=lambda x: x and '§POLYMER§' in x):
+        node.replace_with(str(node).replace('§POLYMER§', 'POLYMER'))
     return soup
 
 
