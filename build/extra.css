@@ -665,3 +665,13 @@ html[lang="ru"] .phero h1,html[lang="ru"] .h2,html[lang="ru"] .h3{letter-spacing
 .news-row p{color:var(--ink-2);font-size:15.5px;margin:0}
 .news-row:hover .news-t{color:var(--accent)}
 @media(max-width:760px){.news-row{grid-template-columns:1fr;gap:8px}}
+/* Chinese pages (/zh/): Latin text keeps the site fonts, Chinese falls back to system CJK fonts */
+html[lang="zh-CN"]{--serif:"Instrument Serif","Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --sans:"Manrope","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif;
+  --mono:"JetBrains Mono","PingFang SC","Microsoft YaHei","Noto Sans SC",monospace}
+html[lang="zh-CN"] body{line-height:1.75}
+html[lang="zh-CN"] em,html[lang="zh-CN"] i{font-style:normal}
+html[lang="zh-CN"] .eyebrow,html[lang="zh-CN"] small,html[lang="zh-CN"] .wp-aud b{letter-spacing:.06em}
+html[lang="zh-CN"] .h1,html[lang="zh-CN"] .h2,html[lang="zh-CN"] h1,html[lang="zh-CN"] h2{letter-spacing:.01em;line-height:1.2}
+html[lang="zh-CN"] .h1{font-size:clamp(38px,5.2vw,72px)}
+.lng a[aria-current]{color:#fff;font-weight:600}

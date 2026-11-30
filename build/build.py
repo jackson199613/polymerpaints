@@ -10,8 +10,8 @@ IMG2.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://polymerpaints.com'
-CSS = '/assets/css/polymer-v23.css'
-JS = '/assets/js/polymer-v6.js'
+CSS = '/assets/css/polymer-v24.css'
+JS = '/assets/js/polymer-v7.js'
 TEL = '+86 596 2600611'
 EMAIL = 'sales@polymerpaints.com'
 WA = [('+86 158 2472 9376', '8615824729376'), ('+86 188 5021 3808', '8618850213808')]
@@ -396,7 +396,7 @@ def build_home():
           'if(f||(!s&&!m))r.classList.add("pi-on")}catch(e){}})()</script>\n'
           '<link rel="preload" as="image" href="/assets/img/intro/charge-v2.webp" media="(min-width:760px)">\n'
           '<link rel="preload" as="image" href="/assets/img/home/hero-panels.webp" imagesrcset="/assets/img/home/hero-panels-600.webp 600w, /assets/img/home/hero-panels.webp 1122w" imagesizes="(min-width:980px) 46vw, 100vw" fetchpriority="high">\n'
-          '<script src="/assets/js/intro-v1.js" defer></script>\n')
+          '<script src="/assets/js/intro-v2.js" defer></script>\n')
     write('/', 'POLYMER Powder Coatings | Epoxy, Polyester & Hybrid Powder Coatings, China',
           'Fujian Polymer manufactures epoxy, polyester and epoxy-polyester hybrid powder coatings for metal finishing, with a Qualicoat Class 1 approved polyester system, colour matching, special finishes and lead times within 10 days.',
           src, ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": "POLYMER Powder Coatings", "url": BASE + "/"}, products_list_ld(), _home_howto(), _home_latest_ld()], extra_head=hs, pre=intro)
